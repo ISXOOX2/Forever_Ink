@@ -66,7 +66,7 @@ export async function guardarInsumoApi(existente, valores) {
     aLaVenta,
     precio: aLaVenta ? numeroONulo(valores.precio) : null,
     descripcion: aLaVenta ? valores.descripcion : null,
-    imagen: aLaVenta ? valores.imagen : null,
+    imagen: valores.imagen || null,
   };
   const respuesta = existente
     ? await apiCatalogo.put(`/insumos/${existente.id}`, cuerpo)

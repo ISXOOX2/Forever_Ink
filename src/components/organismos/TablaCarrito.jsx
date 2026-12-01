@@ -1,4 +1,5 @@
 import { Button, Form, Table } from 'react-bootstrap';
+import { fuenteImagen } from '../../utils/imagenes.js';
 import { claveDe, detalleItem, limiteDeCantidad } from '../../services/carritoService.js';
 import { formatoCLP } from '../../utils/formato.js';
 import images from '../../assets/images.js';
@@ -29,7 +30,7 @@ export default function TablaCarrito({ items, onCambiarCantidad, onQuitar }) {
               <tr key={clave}>
                 <td>
                   <div className="d-flex align-items-center gap-3">
-                    <img src={images[item.imagen]} alt="" width="64" height="64" className="miniatura" />
+                    <img src={fuenteImagen(item.imagen, images)} alt="" width="64" height="64" className="miniatura" />
                     <span>
                       {item.nombre}
                       <small className="d-block text-muted">{detalleItem(item)}</small>

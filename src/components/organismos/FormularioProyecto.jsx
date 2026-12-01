@@ -3,19 +3,24 @@
 //   la descripción y, si quiere, una imagen de referencia desde su dispositivo.
 // • Validación en tiempo real con useFormulario + validarFormularioProyecto.
 // ───────────────────────────────────────────────────────────────────────────
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
 import CampoFormulario from '../moleculas/CampoFormulario.jsx';
 import useFormulario from '../../utils/useFormulario.js';
 import { validarFormularioProyecto } from '../../utils/validaciones.js';
 import { leerImagen } from '../../utils/imagenes.js';
 import { LADOS_CUERPO, ZONAS_CUERPO } from '../../data/estudio.js';
+import Cargando from '../atomos/Cargando.jsx';
+
+// El visor 3D (three.js) se descarga solo cuando el cliente lo abre.
+const VisorTatuaje3D = lazy(() => import('./VisorTatuaje3D.jsx'));
 
 /** Props: valoresIniciales ({ nombre, correo } del usuario conectado) y onEnviar(datos). */
 export default function FormularioProyecto({ valoresIniciales, onEnviar }) {
   const f = useFormulario({ zonaCuerpo: '', lado: '', idea: '', ...valoresIniciales }, validarFormularioProyecto);
   const [imagen, setImagen] = useState('');
   const [errorImagen, setErrorImagen] = useState('');
+  const [ver3d, setVer3d] = useState(false);
 
   const elegirImagen = async (evento) => {
     const { dataUrl, error } = await leerImagen(evento.target.files[0]);
@@ -69,6 +74,24 @@ export default function FormularioProyecto({ valoresIniciales, onEnviar }) {
               : <Form.Text muted>Un boceto, una foto o una captura. JPG, PNG o WEBP de hasta 1 MB.</Form.Text>}
           </Form.Group>
           {imagen && <img src={imagen} alt="Vista previa de tu referencia" className="vista-previa mb-3" />}
+          {imagen && (
+            <div className="mb-3">
+              <Button variant="outline-dark" size="sm" onClick={() => setVer3d((v) => !v)} aria-expanded={ver3d}>
+                {ver3d ? 'Cerrar el visor 3D' : 'Ver cómo se vería en 3D'}
+              </Button>
+              {ver3d && (
+                <div className="mt-3">
+                  <Suspense fallback={<Cargando texto="Cargando el visor 3D…" />}>
+                    <VisorTatuaje3D
+                      imagen={imagen} nombre="tu proyecto" anchoCm={10} altoCm={10}
+                      zonaInicial={f.valores.zonaCuerpo} ladoInicial={f.valores.lado}
+                      onZonaChange={(zona, lado) => { f.cambiar('zonaCuerpo', zona); f.cambiar('lado', lado); }}
+                    />
+                  </Suspense>
+                </div>
+              )}
+            </div>
+          )}
         </Col>
       </Row>
       <Button type="submit" variant="dark" size="lg">Enviar mi proyecto</Button>

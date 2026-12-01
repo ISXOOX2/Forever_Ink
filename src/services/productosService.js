@@ -5,6 +5,8 @@
  */
 import { listar, obtenerPorId, crear, actualizar, eliminar } from '../data/db.js';
 import { normalizarTexto } from '../utils/formato.js';
+import { limpiarHtml, textoPlano } from '../utils/htmlSeguro.js';
+import { normalizarListaZonas } from '../utils/zonas.js';
 
 const COLECCION = 'productos';
 
@@ -34,14 +36,14 @@ export function normalizarProducto(datos) {
   return {
     codigo: String(datos.codigo).trim().toUpperCase(),
     nombre: String(datos.nombre).trim(),
-    descripcion: String(datos.descripcion || '').trim(),
+    descripcion: limpiarHtml(datos.descripcion),
     categoriaId: Number(datos.categoriaId),
     precio: Number(datos.precio),
     precioOferta: aNumeroONulo(datos.precioOferta),
     anchoCm: aNumeroONulo(datos.anchoCm),
     altoCm: aNumeroONulo(datos.altoCm),
     duracionHoras: aNumeroONulo(datos.duracionHoras),
-    zonas: String(datos.zonas || '').trim(),
+    zonas: normalizarListaZonas(datos.zonas),
     nivelDolor: aNumeroONulo(datos.nivelDolor),
     colorTinta: String(datos.colorTinta || 'Negro').trim(),
     destacado: Boolean(datos.destacado),
@@ -128,7 +130,7 @@ export function buscarProductos({ texto = '', categoriaId = '', precioMax = '', 
   const buscado = normalizarTexto(texto);
   let resultado = listarProductos().filter((p) => {
     if (buscado) {
-      const contenido = normalizarTexto(`${p.nombre} ${p.descripcion} ${p.zonas} ${textoTamano(p)}`);
+      const contenido = normalizarTexto(`${p.nombre} ${textoPlano(p.descripcion)} ${p.zonas} ${textoTamano(p)}`);
       if (!contenido.includes(buscado)) return false;
     }
     if (tieneValor(categoriaId) && p.categoriaId !== Number(categoriaId)) return false;

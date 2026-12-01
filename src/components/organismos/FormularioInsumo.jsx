@@ -1,9 +1,11 @@
 import { Button, Col, Form, Row } from 'react-bootstrap';
 import CampoFormulario from '../moleculas/CampoFormulario.jsx';
+import CampoImagen from '../moleculas/CampoImagen.jsx';
 import useFormulario from '../../utils/useFormulario.js';
 import { validarFormularioInsumo } from '../../utils/validaciones.js';
 import { IMAGENES_TIENDA, TIPOS_INSUMO, siguienteCodigoInsumo } from '../../services/insumosService.js';
-import images from '../../assets/images.js';
+
+const OPCIONES_IMAGEN_INSUMO = IMAGENES_TIENDA.map((k) => ({ valor: k, etiqueta: k.replace('tienda-', '') }));
 
 const VACIO = {
   nombre: '', tipo: '', unidad: '', stock: '', stockCritico: '',
@@ -63,26 +65,22 @@ export default function FormularioInsumo({ inicial = null, onEnviar, onCancelar 
             checked={f.valores.aLaVenta} onChange={f.manejarCambio}
           />
         </Col>
+        <Col xs={12} md={6}>
+          <CampoImagen
+            id="i-imagen" etiqueta="Imagen del insumo" opcional={!f.valores.aLaVenta}
+            opciones={OPCIONES_IMAGEN_INSUMO} value={f.valores.imagen}
+            onChange={(valor) => f.cambiar('imagen', valor)} error={f.visibles.imagen}
+          />
+        </Col>
         {/* Renderizado condicional: los datos de venta solo se piden si el insumo se vende */}
         {f.valores.aLaVenta && (
           <>
             <Col xs={6} md={3}>
               <CampoFormulario id="i-precio" etiqueta="Precio (CLP)" tipo="number" min={1000} step={10} {...p('precio')} />
             </Col>
-            <Col xs={6} md={3}>
-              <CampoFormulario id="i-imagen" etiqueta="Imagen" tipo="select" {...p('imagen')}>
-                <option value="">Selecciona</option>
-                {IMAGENES_TIENDA.map((k) => <option key={k} value={k}>{k.replace('tienda-', '')}</option>)}
-              </CampoFormulario>
-            </Col>
             <Col md={6}>
               <CampoFormulario id="i-descripcion" etiqueta="Descripción para el cliente" maxLength={200} {...p('descripcion')} />
             </Col>
-            {f.valores.imagen && (
-              <Col xs={12} className="mb-3">
-                <img src={images[f.valores.imagen]} alt="Vista previa" width="80" height="80" className="miniatura" />
-              </Col>
-            )}
           </>
         )}
       </Row>

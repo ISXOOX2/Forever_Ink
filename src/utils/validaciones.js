@@ -14,6 +14,7 @@ import {
   TIPOS_IMAGEN, ZONAS_CUERPO,
 } from '../data/estudio.js';
 import { fechaISO, sumarDias } from './formato.js';
+import { limpiarHtml, textoPlano } from './htmlSeguro.js';
 
 // RFC 2822 (versión práctica): usuario@dominio.extension
 const REGEX_CORREO =
@@ -239,11 +240,22 @@ export function validarFormularioContacto(datos) {
 }
 
 /** Mantenedor de productos (diseños). */
+/** Largo máximo (en caracteres de texto, sin etiquetas) de la descripción de un diseño. */
+export const DESCRIPCION_MAX = 1000;
+const HTML_MAX = 4800; // cabe en la columna de la base de datos (VARCHAR 5000)
+
+function validarDescripcionEnriquecida(html) {
+  const texto = textoPlano(html);
+  if (texto.length > DESCRIPCION_MAX) return `La descripción no puede superar los ${DESCRIPCION_MAX} caracteres.`;
+  if (limpiarHtml(html).length > HTML_MAX) return 'La descripción tiene demasiado formato. Simplifícala un poco.';
+  return '';
+}
+
 export function validarFormularioProducto(datos) {
   const errores = {
     codigo: validarTexto(datos.codigo, { etiqueta: 'El código', min: 3 }),
     nombre: validarTexto(datos.nombre, { etiqueta: 'El nombre', max: 100 }),
-    descripcion: validarTexto(datos.descripcion, { etiqueta: 'La descripción', obligatorio: false, max: 500 }),
+    descripcion: validarDescripcionEnriquecida(datos.descripcion),
     precio: validarNumero(datos.precio, { etiqueta: 'El precio', min: 0 }),
     categoriaId: datos.categoriaId ? '' : 'Debes seleccionar una categoría.',
     anchoCm: validarMedidaCm(datos.anchoCm, 'El ancho'),

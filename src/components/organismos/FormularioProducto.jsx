@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Alert, Button, Col, Form, Row } from 'react-bootstrap';
 import CampoFormulario from '../moleculas/CampoFormulario.jsx';
+import CampoImagen from '../moleculas/CampoImagen.jsx';
+import EditorTexto from '../moleculas/EditorTexto.jsx';
 import useFormulario from '../../utils/useFormulario.js';
-import { validarFormularioProducto } from '../../utils/validaciones.js';
+import { DESCRIPCION_MAX, validarFormularioProducto } from '../../utils/validaciones.js';
 import { IMAGENES_DISENO } from '../../data/imagenes.js';
 import { TAMANO_MAX_CM, TAMANO_MIN_CM } from '../../data/estudio.js';
 import { siguienteCodigoProducto } from '../../services/productosService.js';
@@ -47,7 +49,14 @@ export default function FormularioProducto({ inicial = null, categorias, onEnvia
           />
         </Col>
         <Col md={8}><CampoFormulario id="p-nombre" etiqueta="Nombre" maxLength={100} {...p('nombre')} /></Col>
-        <Col xs={12}><CampoFormulario id="p-descripcion" etiqueta="Descripción" tipo="textarea" rows={3} maxLength={500} opcional {...p('descripcion')} /></Col>
+        <Col xs={12}>
+          <EditorTexto
+            id="p-descripcion" etiqueta="Descripción" opcional maxCaracteres={DESCRIPCION_MAX}
+            value={f.valores.descripcion} error={f.visibles.descripcion}
+            onChange={(html) => f.cambiar('descripcion', html)}
+            onBlur={() => f.manejarBlur({ target: { name: 'descripcion' } })}
+          />
+        </Col>
         <Col md={4}>
           <CampoFormulario id="p-categoria" etiqueta="Estilo (categoría)" tipo="select" {...p('categoriaId')}>
             <option value="">Selecciona un estilo</option>
@@ -72,9 +81,11 @@ export default function FormularioProducto({ inicial = null, categorias, onEnvia
           </CampoFormulario>
         </Col>
         <Col md={8}>
-          <CampoFormulario id="p-imagen" etiqueta="Imagen del diseño" tipo="select" {...p('imagen')}>
-            {IMAGENES_DISENO.map((i) => <option key={i.valor} value={i.valor}>{i.etiqueta}</option>)}
-          </CampoFormulario>
+          <CampoImagen
+            id="p-imagen" etiqueta="Imagen del diseño" opciones={IMAGENES_DISENO} value={f.valores.imagen}
+            onChange={(valor) => f.cambiar('imagen', valor)}
+            error={f.visibles.imagen}
+          />
         </Col>
         <Col md={4} className="d-flex align-items-center">
           <Form.Check
