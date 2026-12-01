@@ -10,8 +10,6 @@
 import { ZONAS_CUERPO, LADOS_CUERPO } from '../data/estudio.js';
 import { normalizarTexto } from './formato.js';
 
-const MITAD_PI = Math.PI / 2;
-
 /** Compara dos zonas sin importar mayúsculas, tildes ni espacios. */
 export function mismaZona(a, b) {
   return normalizarTexto(a) === normalizarTexto(b);
@@ -84,101 +82,34 @@ export function leerZonaElegida() {
 }
 
 // ── Maniquí 3D ───────────────────────────────────────────────────────────────────────────
-// Unidades en metros. El maniquí mira hacia +z; su lado IZQUIERDO queda en +x.
-// Cada zona indica sobre qué pieza del maniquí se proyecta el tatuaje (parte), en qué punto de esa
-// pieza (pos, en coordenadas de la pieza), hacia dónde mira la proyección (rot) y desde dónde la
-// cámara la enfoca (vista). Las piezas con lado (brazos, piernas) se escriben con el sufijo I o D.
+// Unidades en metros: el maniquí mide 1,75 m, tiene los pies en y = 0 y mira hacia +z. Su lado
+// IZQUIERDO queda en +x (el derecho es el espejo). Cada zona se define con un RAYO: desde dónde
+// sale (origen), hacia dónde va (dir) y hacia dónde queda "arriba" el tatuaje (arriba). El punto
+// donde el rayo toca la piel es donde se coloca el tatuaje (ver utils/cuerpo3d.js).
+// Las zonas dobles (brazos, piernas...) se escriben para el lado izquierdo; el derecho se espeja.
 
-/** Posición de cada pieza del maniquí: centro de la pieza en el espacio del maniquí. */
-export const PIEZAS = {
-  cabeza: [0, 1.66, 0],
-  cuello: [0, 1.52, 0],
-  torso: [0, 1.19, 0],
-  pelvis: [0, 0.8, 0],
-  brazoI: [0.255, 1.27, 0], brazoD: [-0.255, 1.27, 0],
-  antebrazoI: [0.27, 0.97, 0], antebrazoD: [-0.27, 0.97, 0],
-  manoI: [0.275, 0.76, 0], manoD: [-0.275, 0.76, 0],
-  musloI: [0.09, 0.5, 0], musloD: [-0.09, 0.5, 0],
-  pantorrillaI: [0.09, 0.155, 0], pantorrillaD: [-0.09, 0.155, 0],
-  pieI: [0.09, 0.035, 0.05], pieD: [-0.09, 0.035, 0.05],
+const ZONAS_3D = {
+  'Antebrazo': { origen: [0.41, 1.14, 2], dir: [0, 0, -1], arriba: [-0.6, 0.6, -0.5], maxCm: 12, lateral: true },
+  'Brazo (bíceps o tríceps)': { origen: [0.285, 1.28, 2], dir: [0, 0, -1], arriba: [-0.4, 0.85, -0.3], maxCm: 12, lateral: true },
+  'Hombro': { origen: [1, 1.42, -0.115], dir: [-1, 0, 0], arriba: [0, 1, 0], maxCm: 10, lateral: true },
+  'Muñeca': { origen: [0.475, 1.08, 2], dir: [0, 0, -1], arriba: [-0.6, 0.6, -0.5], maxCm: 6, lateral: true },
+  'Mano': { origen: [0.54, 1.0, 2], dir: [0, 0, -1], arriba: [-0.4, 0.9, -0.1], maxCm: 6, lateral: true },
+  'Dedos': { origen: [0.555, 0.95, 2], dir: [0, 0, -1], arriba: [-0.4, 0.9, -0.1], maxCm: 4, lateral: true },
+  'Clavícula': { origen: [0.08, 1.45, 2], dir: [0, 0, -1], arriba: [0, 1, 0], maxCm: 12, lateral: true, admiteCentro: true },
+  'Pecho': { origen: [0.08, 1.33, 2], dir: [0, 0, -1], arriba: [0, 1, 0], maxCm: 16, lateral: true, admiteCentro: true },
+  'Costillas': { origen: [0.22, 1.2, -0.115], dir: [-1, 0, 0], arriba: [0, 1, 0], maxCm: 16, lateral: true },
+  'Abdomen': { origen: [0, 1.12, 2], dir: [0, 0, -1], arriba: [0, 1, 0], maxCm: 16, lateral: false },
+  'Espalda alta': { origen: [0, 1.35, -2], dir: [0, 0, 1], arriba: [0, 1, 0], maxCm: 20, lateral: false },
+  'Espalda baja': { origen: [0, 1.15, -2], dir: [0, 0, 1], arriba: [0, 1, 0], maxCm: 20, lateral: false },
+  'Nuca': { origen: [0, 1.57, -2], dir: [0, 0, 1], arriba: [0, 1, 0], maxCm: 6, lateral: false },
+  'Detrás de la oreja': { origen: [1, 1.66, -0.1], dir: [-1, 0, 0], arriba: [0, 1, 0], maxCm: 4, lateral: true },
+  'Cadera': { origen: [0.35, 0.98, -0.115], dir: [-1, 0, 0], arriba: [0, 1, 0], maxCm: 14, lateral: true },
+  'Muslo': { origen: [0.1, 0.75, 2], dir: [0, 0, -1], arriba: [0, 1, 0], maxCm: 16, lateral: true },
+  'Rodilla': { origen: [0.14, 0.5, 2], dir: [0, 0, -1], arriba: [0, 1, 0], maxCm: 8, lateral: true },
+  'Pantorrilla': { origen: [0.2, 0.3, -2], dir: [0, 0, 1], arriba: [0, 1, 0], maxCm: 12, lateral: true },
+  'Tobillo': { origen: [0.22, 0.1, 2], dir: [0, 0, -1], arriba: [0, 1, 0], maxCm: 6, lateral: true },
+  'Pie': { origen: [0.23, 0.4, 0.6], dir: [0, -0.45, -0.89], arriba: [0, 0, 1], maxCm: 8, lateral: true },
 };
-
-// Radios de las piezas de torso y pelvis (elipse), para calcular la superficie.
-const TORSO = { rx: 0.1955, rz: 0.1275 };
-
-/** Profundidad (z) de la superficie del torso a una distancia x del centro. */
-function zTorso(x, margen = 0.008) {
-  const k = Math.max(0, 1 - (x / TORSO.rx) ** 2);
-  return TORSO.rz * Math.sqrt(k) - margen;
-}
-
-/** Direcciones de la proyección. El valor es la rotación [x, y, z] del tatuaje. */
-const MIRA = {
-  frente: [0, 0, 0],
-  espalda: [0, Math.PI, 0],
-  izquierda: [0, MITAD_PI, 0],
-  derecha: [0, -MITAD_PI, 0],
-  arriba: [-MITAD_PI, 0, 0],
-};
-
-/**
- * Describe una zona. s = +1 (izquierdo), -1 (derecho) o 0 (centro).
- * Devuelve { parte, pos, rot, vista, y, maxCm, lateral }:
- *  - vista: hacia dónde se coloca la cámara ('frente','espalda','izquierda','derecha','arriba')
- *  - y: altura del punto enfocado; maxCm: tamaño máximo razonable para esa zona
- *  - lateral: true si la zona existe a ambos lados (permite elegir izquierdo o derecho)
- */
-function definirZona(zona, s) {
-  const lado = s === 0 ? -1 : s; // sin lado elegido en una zona doble, se usa el derecho
-  const sufijo = lado > 0 ? 'I' : 'D';
-  const lateralX = (valor) => lado * valor;
-  const ladoMira = lado > 0 ? 'izquierda' : 'derecha';
-
-  switch (zona) {
-    case 'Antebrazo':
-      return { parte: `antebrazo${sufijo}`, pos: [0, 0.02, 0.03], rot: MIRA.frente, vista: 'frente', y: 0.97, maxCm: 12, lateral: true };
-    case 'Brazo (bíceps o tríceps)':
-      return { parte: `brazo${sufijo}`, pos: [0, 0, 0.037], rot: MIRA.frente, vista: 'frente', y: 1.27, maxCm: 12, lateral: true };
-    case 'Hombro':
-      return { parte: `brazo${sufijo}`, pos: [lateralX(0.037), 0.1, 0], rot: MIRA[ladoMira], vista: ladoMira, y: 1.36, maxCm: 10, lateral: true };
-    case 'Muñeca':
-      return { parte: `antebrazo${sufijo}`, pos: [0, -0.1, 0.03], rot: MIRA.frente, vista: 'frente', y: 0.87, maxCm: 6, lateral: true };
-    case 'Mano':
-      return { parte: `mano${sufijo}`, pos: [0, 0.0, 0.025], rot: MIRA.frente, vista: 'frente', y: 0.76, maxCm: 6, lateral: true };
-    case 'Dedos':
-      return { parte: `mano${sufijo}`, pos: [0, -0.05, 0.025], rot: MIRA.frente, vista: 'frente', y: 0.72, maxCm: 4, lateral: true };
-    case 'Clavícula':
-      return { parte: 'torso', pos: [s * 0.07, 0.24, zTorso(s * 0.07) - 0.03], rot: MIRA.frente, vista: 'frente', y: 1.42, maxCm: 12, lateral: true };
-    case 'Pecho':
-      return { parte: 'torso', pos: [s * 0.075, 0.12, zTorso(s * 0.075)], rot: MIRA.frente, vista: 'frente', y: 1.31, maxCm: 16, lateral: true };
-    case 'Costillas':
-      return { parte: 'torso', pos: [lateralX(0.188), 0.04, 0], rot: MIRA[ladoMira], vista: ladoMira, y: 1.2, maxCm: 16, lateral: true };
-    case 'Abdomen':
-      return { parte: 'torso', pos: [0, -0.1, zTorso(0)], rot: MIRA.frente, vista: 'frente', y: 1.08, maxCm: 16, lateral: false };
-    case 'Espalda alta':
-      return { parte: 'torso', pos: [0, 0.16, -zTorso(0)], rot: MIRA.espalda, vista: 'espalda', y: 1.33, maxCm: 20, lateral: false };
-    case 'Espalda baja':
-      return { parte: 'torso', pos: [0, -0.08, -zTorso(0)], rot: MIRA.espalda, vista: 'espalda', y: 1.1, maxCm: 20, lateral: false };
-    case 'Nuca':
-      return { parte: 'cuello', pos: [0, 0, -0.043], rot: MIRA.espalda, vista: 'espalda', y: 1.52, maxCm: 6, lateral: false };
-    case 'Detrás de la oreja':
-      return { parte: 'cabeza', pos: [lateralX(0.108), 0, -0.02], rot: MIRA[ladoMira], vista: ladoMira, y: 1.66, maxCm: 4, lateral: true };
-    case 'Cadera':
-      return { parte: 'pelvis', pos: [lateralX(0.18), 0, 0], rot: MIRA[ladoMira], vista: ladoMira, y: 0.82, maxCm: 14, lateral: true };
-    case 'Muslo':
-      return { parte: `muslo${sufijo}`, pos: [0, 0.02, 0.07], rot: MIRA.frente, vista: 'frente', y: 0.5, maxCm: 16, lateral: true };
-    case 'Rodilla':
-      return { parte: `pantorrilla${sufijo}`, pos: [0, 0.1, 0.05], rot: MIRA.frente, vista: 'frente', y: 0.27, maxCm: 8, lateral: true };
-    case 'Pantorrilla':
-      return { parte: `pantorrilla${sufijo}`, pos: [0, 0.0, -0.05], rot: MIRA.espalda, vista: 'espalda', y: 0.16, maxCm: 12, lateral: true };
-    case 'Tobillo':
-      return { parte: `pantorrilla${sufijo}`, pos: [0, -0.11, 0.05], rot: MIRA.frente, vista: 'frente', y: 0.06, maxCm: 6, lateral: true };
-    case 'Pie':
-      return { parte: `pie${sufijo}`, pos: [0, 0.02, 0.02], rot: MIRA.arriba, vista: 'arriba', y: 0.03, maxCm: 8, lateral: true };
-    default:
-      return null;
-  }
-}
 
 /** Convierte el lado elegido ('Izquierdo' | 'Derecho' | 'Centro' | '') en +1, -1 o 0. */
 export function signoDeLado(lado) {
@@ -187,53 +118,32 @@ export function signoDeLado(lado) {
   return 0;
 }
 
-/** Configuración 3D de una zona (acepta texto libre: "espalda" funciona igual que "Espalda alta"). */
-export function configuracionZona(zona, lado = '') {
+/**
+ * Configuración 3D de una zona (acepta texto libre: "espalda" funciona igual que "Espalda alta").
+ * Devuelve { zona, origen, dir, arriba, maxCm, lateral, admiteCentro } o null si no existe.
+ */
+export function configuracionZona(zona) {
   const oficial = zonaOficial(zona);
-  if (!oficial) return null;
-  const config = definirZona(oficial, signoDeLado(lado));
-  return config ? { zona: oficial, ...config, x: PIEZAS[config.parte][0] } : null;
+  const config = oficial ? ZONAS_3D[oficial] : null;
+  return config ? { zona: oficial, admiteCentro: false, ...config } : null;
 }
 
 /** Lados que se pueden elegir en una zona: las zonas centrales no tienen lado. */
 export function ladosDisponibles(zona) {
-  const config = configuracionZona(zona, 'Derecho');
-  if (!config) return [];
-  if (!config.lateral) return [];
-  // Pecho y clavícula admiten también el centro; el resto de las zonas dobles, solo izquierdo o derecho.
-  const admiteCentro = config.zona === 'Pecho' || config.zona === 'Clavícula';
-  return LADOS_CUERPO.filter((l) => l !== 'Centro' || admiteCentro);
+  const config = configuracionZona(zona);
+  if (!config || !config.lateral) return [];
+  return LADOS_CUERPO.filter((l) => l !== 'Centro' || config.admiteCentro);
 }
 
 /**
  * Tamaño del tatuaje en el maniquí: el ancho elegido (cm) y el alto proporcional, sin pasar
  * del máximo que cabe en la zona. Devuelve metros.
  */
-export function medidasTatuaje({ anchoCm, altoCm, zona, lado = '' }) {
-  const config = configuracionZona(zona, lado);
+export function medidasTatuaje({ anchoCm, altoCm, zona }) {
+  const config = configuracionZona(zona);
   const maximo = config?.maxCm ?? 20;
   const ancho = Math.max(1, Number(anchoCm) || 1);
   const alto = Math.max(1, Number(altoCm) || ancho);
   const factor = Math.min(1, maximo / Math.max(ancho, alto));
   return { anchoM: (ancho * factor) / 100, altoM: (alto * factor) / 100, reducido: factor < 1, maximo };
-}
-
-/** Punto de la posición de la cámara y del objetivo para enfocar una zona. */
-export function vistaDeCamara(zona, lado = '') {
-  const config = configuracionZona(zona, lado);
-  if (!config) return { objetivo: [0, 0.95, 0], camara: [0, 1.1, 3.2] };
-  const distancia = config.maxCm <= 6 ? 0.7 : config.maxCm <= 12 ? 0.95 : 1.3;
-  const x = config.x;
-  const direcciones = {
-    frente: [0, 0.08, 1],
-    espalda: [0, 0.08, -1],
-    izquierda: [1, 0.08, 0.2],
-    derecha: [-1, 0.08, 0.2],
-    arriba: [0, 1, 0.7],
-  };
-  const d = direcciones[config.vista];
-  return {
-    objetivo: [x, config.y, 0],
-    camara: [x + d[0] * distancia, config.y + d[1] * distancia, d[2] * distancia],
-  };
 }

@@ -1,0 +1,8 @@
+cuerpo.bin: cuerpo humano masculino generado a partir de la malla base y de los "targets" de forma del
+proyecto MakeHuman (https://github.com/makehumancommunity/makehuman), publicados por sus autores bajo
+licencia CC0 (dominio público) en septiembre de 2020.
+Cómo se hizo: malla base (makehuman/data/3dobjs/base.obj) + promedio de los targets caucasian, african y
+asian "male-young" + 0,5 del target "universal-male-young-maxmuscle-averageweight" (complexión atlética).
+Solo se conservó la superficie del cuerpo, se escaló a 1,75 m de alto y se guardó en un formato binario
+compacto: cantidad de vértices y de triángulos (2 enteros de 32 bits), posiciones (float32) e índices (uint16).
+https://creativecommons.org/publicdomain/zero/1.0/

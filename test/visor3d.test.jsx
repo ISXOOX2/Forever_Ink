@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ZONAS_CUERPO } from '../src/data/estudio.js';
 import {
   capitalizarZona, configuracionZona, ladosDisponibles, medidasTatuaje, mismaZona,
-  normalizarListaZonas, primeraZonaOficial, vistaDeCamara, zonaOficial,
+  normalizarListaZonas, primeraZonaOficial, zonaOficial,
 } from '../src/utils/zonas.js';
 import { limpiarHtml, textoPlano } from '../src/utils/htmlSeguro.js';
 import { guardarComprobantePago, leerComprobantePago, pagoVerificado } from '../src/services/pagosService.js';
@@ -30,19 +30,18 @@ describe('Zonas: "Espalda" y "espalda" son la misma zona', () => {
 });
 
 describe('Maniquí 3D: configuración de zonas', () => {
-  it('todas las zonas del estudio tienen configuración 3D y cámara', () => {
+  it('todas las zonas del estudio tienen un rayo 3D definido', () => {
     ZONAS_CUERPO.forEach((zona) => {
-      const config = configuracionZona(zona, 'Izquierdo');
+      const config = configuracionZona(zona);
       expect(config, zona).not.toBeNull();
-      expect(config.pos).toHaveLength(3);
-      expect(vistaDeCamara(zona, 'Izquierdo').camara).toHaveLength(3);
+      expect(config.origen).toHaveLength(3);
+      expect(config.dir).toHaveLength(3);
     });
   });
 
-  it('el lado cambia la pieza del cuerpo (izquierdo o derecho)', () => {
-    expect(configuracionZona('Antebrazo', 'Izquierdo').parte).toBe('antebrazoI');
-    expect(configuracionZona('Antebrazo', 'Derecho').parte).toBe('antebrazoD');
-    expect(configuracionZona('espalda alta').parte).toBe('torso');
+  it('acepta texto libre: "espalda" es la misma zona que "Espalda alta"', () => {
+    expect(configuracionZona('espalda').zona).toBe('Espalda alta');
+    expect(configuracionZona('inventada')).toBeNull();
   });
 
   it('las zonas centrales no tienen lado', () => {

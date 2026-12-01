@@ -11,12 +11,10 @@ import { Alert, Button, Form } from 'react-bootstrap';
 import Cargando from '../atomos/Cargando.jsx';
 import { TAMANO_MAX_CM, TAMANO_MIN_CM, ZONAS_CUERPO } from '../../data/estudio.js';
 import {
-  ladosDisponibles, medidasTatuaje, primeraZonaOficial, vistaDeCamara, zonaOficial,
+  ladosDisponibles, medidasTatuaje, primeraZonaOficial, zonaOficial,
 } from '../../utils/zonas.js';
 
 const Escena = lazy(() => import('./VisorTatuaje3DEscena.jsx'));
-
-const VISTA_GENERAL = { frente: { objetivo: [0, 0.95, 0], camara: [0, 1.15, 3.2] }, espalda: { objetivo: [0, 0.95, 0], camara: [0, 1.15, -3.2] } };
 
 /** ¿El navegador puede dibujar 3D (WebGL)? */
 function hayWebGL() {
@@ -40,7 +38,7 @@ function hayWebGL() {
 export default function VisorTatuaje3D({
   imagen, nombre = 'tu tatuaje', anchoCm = 10, altoCm = 10, zonaSugerida = '', zonaInicial = '', ladoInicial = '', onZonaChange,
 }) {
-  const [webgl] = useState(hayWebGL);
+  const [webgl, setWebgl] = useState(hayWebGL);
   const [zona, setZona] = useState(() => zonaOficial(zonaInicial) || primeraZonaOficial(zonaSugerida) || 'Antebrazo');
   const [lado, setLado] = useState(ladoInicial);
   const [ancho, setAncho] = useState(() => Math.min(TAMANO_MAX_CM, Math.max(TAMANO_MIN_CM, Number(anchoCm) || 10)));
@@ -54,13 +52,9 @@ export default function VisorTatuaje3D({
   const proporcion = (Number(altoCm) || 1) / (Number(anchoCm) || 1);
   const alto = Math.round(ancho * proporcion * 2) / 2;
 
-  const vista = useMemo(
-    () => (general ? VISTA_GENERAL[general] : vistaDeCamara(zona, ladoEfectivo)),
-    // reinicio fuerza una nueva vista aunque la zona sea la misma
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [zona, ladoEfectivo, general, reinicio],
-  );
-  const medidas = medidasTatuaje({ anchoCm: ancho, altoCm: alto, zona, lado: ladoEfectivo });
+  // reinicio (n) fuerza una vista nueva aunque la zona sea la misma
+  const vista = useMemo(() => ({ modo: general || 'zona', n: reinicio }), [general, reinicio]);
+  const medidas = medidasTatuaje({ anchoCm: ancho, altoCm: alto, zona });
 
   useEffect(() => { onZonaChange?.(zona, ladoEfectivo); }, [zona, ladoEfectivo]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -77,14 +71,14 @@ export default function VisorTatuaje3D({
           <Suspense fallback={<div className="visor-3d-estado"><Cargando /></div>}>
             <Escena
               imagenUrl={imagen} zona={zona} lado={ladoEfectivo} anchoCm={ancho} altoCm={alto}
-              giroGrados={giro} quitarFondo={quitarFondo} vista={vista}
+              giroGrados={giro} quitarFondo={quitarFondo} vista={vista} onError={() => setWebgl(false)}
             />
           </Suspense>
         ) : (
           <div className="visor-3d-estado">
             <img src={imagen} alt={`Diseño ${nombre}`} className="visor-3d-respaldo" />
             <Alert variant="warning" className="mt-2 mb-0 small">
-              Tu navegador no puede mostrar 3D. Igual puedes elegir la zona: <strong>{zona}</strong>.
+              No se pudo mostrar el 3D (tu navegador no lo permite o falló la carga). Igual puedes elegir la zona: <strong>{zona}</strong>.
             </Alert>
           </div>
         )}
