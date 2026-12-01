@@ -1,4 +1,5 @@
 // ── PARA EXPLICAR (defensa) ───────────────────────────────────────────────
+import { fuenteImagen } from '../../utils/imagenes.js';
 // • MOLÉCULA: tarjeta de un artículo de la Tienda (cuidado del tatuaje o gift card).
 // • A diferencia de un diseño, el artículo SÍ tiene stock: si quedan pocos se avisa y si se
 //   agotó el botón queda deshabilitado (renderizado condicional).
@@ -14,7 +15,7 @@ export default function TarjetaArticulo({ articulo, onAgregar }) {
   return (
     <Card className="tarjeta-producto h-100">
       <div className="marco-imagen position-relative">
-        <Card.Img variant="top" src={images[articulo.imagen]} alt={articulo.nombre} />
+        <Card.Img variant="top" src={fuenteImagen(articulo.imagen, images)} alt={articulo.nombre} />
         {agotado && <span className="badge insignia-oferta">Agotado</span>}
       </div>
       <Card.Body className="d-flex flex-column">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Badge, Button, Col, Container, Form, Row } from 'react-bootstrap';
 import Galeria from '../../components/moleculas/Galeria.jsx';
@@ -13,9 +13,14 @@ import { formatoCLP } from '../../utils/formato.js';
 import useFormulario from '../../utils/useFormulario.js';
 import { validarTamanoPersonalizado } from '../../utils/validaciones.js';
 import { TAMANO_MAX_CM, TAMANO_MIN_CM } from '../../data/estudio.js';
+import Cargando from '../../components/atomos/Cargando.jsx';
+import images from '../../assets/images.js';
+import { fuenteImagen } from '../../utils/imagenes.js';
+import { guardarZonaElegida } from '../../utils/zonas.js';
+import RichTexto from '../../components/moleculas/RichTexto.jsx';
 
-// Simulador gratuito para ver cómo se vería un tatuaje sobre un cuerpo en 3D (herramienta externa).
-const URL_TRYTATTOO3D = 'https://trytattoo3d.com/';
+// El visor 3D (three.js) pesa bastante: se carga solo cuando el cliente lo abre.
+const VisorTatuaje3D = lazy(() => import('../../components/organismos/VisorTatuaje3D.jsx'));
 
 /**
  * Página de detalle de un diseño. Lee el id de la URL con useParams.
@@ -40,6 +45,7 @@ export default function DetalleProducto({ onAgregar }) {
 
 function ContenidoDetalle({ producto, onAgregar }) {
   const [cantidad, setCantidad] = useState(1);
+  const [ver3d, setVer3d] = useState(false);
   // Tamaño personalizado: parte con el tamaño original del diseño y el cliente lo puede ajustar.
   const tamano = useFormulario(
     { anchoCm: String(producto.anchoCm ?? ''), altoCm: String(producto.altoCm ?? '') },
@@ -67,7 +73,7 @@ function ContenidoDetalle({ producto, onAgregar }) {
     ['Código', producto.codigo],
     ['Estilo', nombreCategoria(producto.categoriaId)],
     ['Tamaño original', textoTamano(producto)],
-    ['Duración aproximada', `${producto.duracionHoras} h`],
+    ['Duración aproximada', producto.duracionHoras ? `${producto.duracionHoras} h` : '—'],
     ['Zonas recomendadas', producto.zonas],
     ['Nivel de dolor', `${producto.nivelDolor} de 5`],
     ['Tinta', producto.colorTinta],
@@ -105,7 +111,7 @@ function ContenidoDetalle({ producto, onAgregar }) {
               </>
             )}
           </div>
-          <p>{producto.descripcion}</p>
+          <RichTexto html={producto.descripcion} />
 
           <dl className="ficha-tecnica">
             {FILAS.map(([etiqueta, valor]) => (
@@ -151,17 +157,29 @@ function ContenidoDetalle({ producto, onAgregar }) {
               <small className="text-muted d-block mt-2">Máximo {limite} por reserva. La fecha, hora y tatuador/a los eliges al pagar.</small>
           </>
 
-          {/* Herramienta gratuita externa: ver el tatuaje sobre un cuerpo en 3D. Se abre en otra pestaña. */}
           <div className="probar-3d mt-4">
-            <a href={URL_TRYTATTOO3D} target="_blank" rel="noreferrer" className="btn btn-outline-dark">
-              Pruébalo en 3D
-            </a>
+            <Button variant="outline-dark" onClick={() => setVer3d((v) => !v)} aria-expanded={ver3d} aria-controls="visor-3d-detalle">
+              {ver3d ? 'Cerrar el visor 3D' : 'Pruébalo en 3D'}
+            </Button>
             <small className="d-block text-muted mt-1">
-              Abre TryTattoo3D, un simulador gratuito para ver cómo se vería este diseño en el cuerpo.
+              Mira cómo se vería este diseño sobre un maniquí y elige la zona del cuerpo.
             </small>
           </div>
         </Col>
       </Row>
+
+      {ver3d && (
+        <section id="visor-3d-detalle" className="mt-4" aria-labelledby="titulo-visor-3d">
+          <h2 id="titulo-visor-3d" className="titulo-seccion">Pruébalo en 3D</h2>
+          <Suspense fallback={<Cargando texto="Cargando el visor 3D…" />}>
+            <VisorTatuaje3D
+              imagen={fuenteImagen(producto.imagen, images)} nombre={producto.nombre}
+              anchoCm={producto.anchoCm} altoCm={producto.altoCm} zonaSugerida={producto.zonas}
+              onZonaChange={guardarZonaElegida}
+            />
+          </Suspense>
+        </section>
+      )}
 
       <section className="mt-5" aria-labelledby="titulo-relacionados">
         <h2 id="titulo-relacionados" className="titulo-seccion">También te puede gustar</h2>

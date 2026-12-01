@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fuenteImagen } from '../../utils/imagenes.js';
 import { Link } from 'react-router-dom';
 import { Button, Table } from 'react-bootstrap';
 import ModalConfirmacion from '../../components/moleculas/ModalConfirmacion.jsx';
@@ -52,7 +53,7 @@ export default function Productos({ usuario, mostrarAviso }) {
               <tr key={p.id}>
                 <td>{p.codigo}</td>
                 <td>
-                  <img src={images[p.imagen]} alt="" width="36" height="36" className="miniatura me-2" />
+                  <img src={fuenteImagen(p.imagen, images)} alt="" width="36" height="36" className="miniatura me-2" />
                   {p.nombre}
                 </td>
                 <td>{nombreCategoria(p.categoriaId)}</td>

@@ -1,4 +1,5 @@
 // ── PARA EXPLICAR (defensa) ───────────────────────────────────────────────
+import { fuenteImagen } from '../../utils/imagenes.js';
 // • Es un COMPONENTE: una función que devuelve JSX (HTML dentro de JavaScript).
 // • Recibe PROPS (producto, onAgregar): datos que le pasa el padre. Es de solo lectura.
 // • No guarda estado: solo dibuja. Cuando el cliente hace clic, llama a onAgregar y el padre decide.
@@ -23,7 +24,7 @@ export default function TarjetaProducto({ producto, nombreCategoria = '', onAgre
     <Card className="tarjeta-producto h-100">
       <div className="marco-imagen position-relative">
         <Link to={`/productos/${producto.id}`}>
-          <Card.Img variant="top" src={images[producto.imagen]} alt={`Diseño ${producto.nombre}`} />
+          <Card.Img variant="top" src={fuenteImagen(producto.imagen, images)} alt={`Diseño ${producto.nombre}`} />
         </Link>
         {oferta && <span className="badge insignia-oferta">Oferta</span>}
       </div>

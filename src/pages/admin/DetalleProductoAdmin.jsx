@@ -1,4 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
+import RichTexto from '../../components/moleculas/RichTexto.jsx';
+import { fuenteImagen } from '../../utils/imagenes.js';
 import { Col, Row } from 'react-bootstrap';
 import MensajeVacio from '../../components/moleculas/MensajeVacio.jsx';
 import { obtenerProducto, precioFinal, textoTamano } from '../../services/productosService.js';
@@ -28,9 +30,9 @@ export default function DetalleProductoAdmin({ usuario }) {
     <>
       <h1 className="titulo-seccion">{p.nombre}</h1>
       <Row className="g-4">
-        <Col md={4}><div className="marco-imagen"><img src={images[p.imagen]} alt={`Diseño ${p.nombre}`} /></div></Col>
+        <Col md={4}><div className="marco-imagen"><img src={fuenteImagen(p.imagen, images)} alt={`Diseño ${p.nombre}`} /></div></Col>
         <Col md={8}>
-          <p>{p.descripcion}</p>
+          <RichTexto html={p.descripcion} />
           <dl className="ficha-tecnica">
             {filas.map(([k, v]) => (<div key={k} className="ficha-fila"><dt>{k}</dt><dd>{v}</dd></div>))}
           </dl>

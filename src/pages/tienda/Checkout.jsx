@@ -8,9 +8,10 @@ import { actualizarDatosOrden, crearOrden, marcarPagada, marcarRechazada, obtene
 import { obtenerProducto } from '../../services/productosService.js';
 import { descontarStockArticulos, revisarStockArticulos } from '../../services/insumosService.js';
 import { esDiseno, tieneReservas } from '../../services/carritoService.js';
-import { pagosService } from '../../services/pagosService.js';
 import { mensajeDeError, USAR_API } from '../../services/api.js';
 import { crearOrdenApi, pagarOrdenApi } from '../../services/reservasApi.js';
+import { guardarComprobantePago, pagoVerificado, pagosService } from '../../services/pagosService.js';
+import { leerZonaElegida } from '../../utils/zonas.js';
 import { sincronizarTodo } from '../../services/sincronizacion.js';
 
 /** Valores con los que se pre-llena el formulario: orden anterior (reintento) o datos del usuario. */
@@ -25,6 +26,8 @@ function valoresDePartida(usuario, ordenAnterior) {
       resultadoPago: 'aprobado',
     };
   }
+  // Si el cliente probó el diseño en el visor 3D, la zona elegida allí ya viene marcada.
+  const zonaElegida = leerZonaElegida();
   return {
     nombre: usuario?.nombre ?? '',
     apellidos: usuario?.apellidos ?? '',
@@ -33,8 +36,8 @@ function valoresDePartida(usuario, ordenAnterior) {
     tatuadorId: '',
     fecha: '',
     hora: '',
-    zonaCuerpo: '',
-    ladoCuerpo: '',
+    zonaCuerpo: zonaElegida?.zona ?? '',
+    ladoCuerpo: zonaElegida?.lado ?? '',
     indicaciones: '',
     resultadoPago: 'aprobado',
   };
@@ -97,8 +100,15 @@ export default function Checkout({ carrito, usuario }) {
       try {
         const ordenApi = ordenId ? { id: ordenId, total } : await crearOrdenApi(datos);
         const respuesta = await pagosService.procesar({ total: ordenApi.total, resultado: v.resultadoPago });
-        const resultado = await pagarOrdenApi(ordenApi.id, respuesta.aprobado);
+        const aprobado = pagoVerificado(respuesta); // solo cuenta como aprobado si la pasarela trae referencia
+        const resultado = await pagarOrdenApi(ordenApi.id, aprobado);
         await sincronizarTodo(usuario); // trae la orden nueva y el stock actualizado
+        // Doble verificación: lo que respondió la pasarela debe coincidir con el estado que guardó el servidor.
+        if ((resultado.estado === 'Pagada') !== aprobado) {
+          const mensaje = 'No pudimos confirmar el estado del pago. Revisa tus órdenes antes de volver a pagar.';
+          throw Object.assign(new Error(mensaje), { response: { data: { mensaje } } });
+        }
+        guardarComprobantePago(resultado.id, respuesta, ordenApi.total);
         if (resultado.estado === 'Pagada') {
           vaciar();
           navegar(`/compra-exitosa/${resultado.id}`, { replace: true });
@@ -116,7 +126,8 @@ export default function Checkout({ carrito, usuario }) {
     const orden = ordenId ? actualizarDatosOrden(ordenId, datos) : crearOrden({ usuarioId: usuario?.id ?? null, ...datos });
 
     const respuesta = await pagosService.procesar({ total: orden.total, resultado: v.resultadoPago });
-    if (respuesta.aprobado) {
+    guardarComprobantePago(orden.id, respuesta, orden.total);
+    if (pagoVerificado(respuesta)) {
       marcarPagada(orden.id);
       descontarStockArticulos(items); // el stock de la tienda solo baja si el pago fue aprobado
       vaciar();
