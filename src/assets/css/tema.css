@@ -918,18 +918,24 @@ img {
     transform: scale(1);
   }
 }
-/* === Borde blanco para los textos sobre el fondo animado === */
-#contenido h1,
-#contenido h2,
-#contenido h3,
-#contenido p,
-#contenido a,
-#contenido span {
+/* === Borde blanco para TODAS las letras del sitio === */
+body,
+body * {
   text-shadow:
     -1px -1px 0 #ffffff,
      1px -1px 0 #ffffff,
     -1px  1px 0 #ffffff,
      1px  1px 0 #ffffff;
+}
+
+/* Quita el borde en zonas con fondo oscuro o botones negros */
+.barra-menu *,
+.pie-tienda *,
+.btn-dark,
+.btn-dark *,
+.pill-carrito,
+.pill-carrito * {
+  text-shadow: none;
 }
 
 /* Quita el borde dentro de las tarjetas con fondo blanco para que no se vea raro */
