@@ -33,6 +33,7 @@ import DetalleBlog from './pages/tienda/DetalleBlog.jsx';
 import Contacto from './pages/tienda/Contacto.jsx';
 import Perfil from './pages/tienda/Perfil.jsx';
 import NoEncontrado from './pages/tienda/NoEncontrado.jsx';
+import FondoAnimado from './components/atomos/FondoAnimado';
 
 // Las páginas del panel se cargan con lazy, solo cuando se visitan
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
@@ -121,6 +122,7 @@ export default function App() {
 
   return (
     <LimiteDeErrores>
+      <FondoAnimado />
       <ScrollArriba />
       <Routes>
         <Route

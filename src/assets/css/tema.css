@@ -81,8 +81,7 @@ h3,
 
 /* Trama de puntos (screentone) de fondo, como en las páginas de manga */
 #contenido {
-  background-image: radial-gradient(var(--tf-trama) 1.2px, transparent 1.4px);
-  background-size: 10px 10px;
+  background-image: none;
 }
 
 a {
@@ -729,4 +728,90 @@ img {
     padding: 0;
     border: 0;
   }
+}
+/* === Fondo Animado Global === */
+.fondo-animado {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none; 
+  background-color: #0b0b0d;
+}
+
+.fondo-animado__capa {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1);
+  animation: alternarFondo 24s infinite ease-in-out;
+}
+
+/* Rutas de tus 3 imágenes */
+.fondo-animado__capa:nth-child(1) {
+  background-image: url('/fondo/fondo_1.jpg');
+  animation-delay: 0s;
+}
+
+.fondo-animado__capa:nth-child(2) {
+  background-image: url('/fondo/fondo_2.jpg');
+  animation-delay: 8s;
+}
+
+.fondo-animado__capa:nth-child(3) {
+  background-image: url('/fondo/fondo_3.jpg');
+  animation-delay: 16s;
+}
+
+/* Capa oscura opcional para que el texto siempre se lea bien */
+.fondo-animado__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+/* Animación: cada imagen dura 8s visible en un ciclo total de 24s */
+@keyframes alternarFondo {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  40% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+/* === Borde blanco para los textos sobre el fondo animado === */
+#contenido h1,
+#contenido h2,
+#contenido h3,
+#contenido p,
+#contenido a,
+#contenido span {
+  text-shadow:
+    -1px -1px 0 #ffffff,
+     1px -1px 0 #ffffff,
+    -1px  1px 0 #ffffff,
+     1px  1px 0 #ffffff;
+}
+
+/* Quita el borde dentro de las tarjetas con fondo blanco para que no se vea raro */
+#contenido .card *,
+#contenido .tarjeta *,
+#contenido article * {
+  text-shadow: none;
 }
