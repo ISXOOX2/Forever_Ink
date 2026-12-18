@@ -852,7 +852,6 @@ img {
     border: 0;
   }
 }
-<<<<<<< HEAD
 /* === Fondo Animado Global === */
 .fondo-animado {
   position: fixed;
@@ -973,4 +972,3 @@ img {
 .editor-texto-barra { margin-bottom: 0.4rem; }
 .editor-texto-area { min-height: 7rem; max-height: 16rem; overflow-y: auto; }
 .editor-texto.is-invalid .editor-texto-area { border-color: var(--bs-form-invalid-border-color, #dc3545); }
->>>>>>> b34b92c65fca57562cbab377c5857cc81c497920
