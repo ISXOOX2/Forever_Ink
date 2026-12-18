@@ -2,6 +2,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Button, Container } from 'react-bootstrap';
 import Boleta from '../../components/organismos/Boleta.jsx';
 import MensajeVacio from '../../components/moleculas/MensajeVacio.jsx';
+import ComprobantePago from '../../components/moleculas/ComprobantePago.jsx';
+import { leerComprobantePago } from '../../services/pagosService.js';
 import { obtenerOrden } from '../../services/ordenesService.js';
 
 export default function PagoFallido() {
@@ -25,6 +27,7 @@ export default function PagoFallido() {
       <Alert variant="danger" role="alert">
         <strong>No pudimos procesar tu pago.</strong> Tu reserva sigue guardada y el horario aún no está tomado. Puedes intentarlo otra vez.
       </Alert>
+      <ComprobantePago comprobante={leerComprobantePago(orden.id)} estadoOrden={orden.estado} />
       <Boleta orden={orden} />
       <div className="d-flex flex-wrap gap-2 mt-4">
         <Button variant="dark" onClick={() => navegar('/checkout', { state: { ordenId: orden.id } })}>
